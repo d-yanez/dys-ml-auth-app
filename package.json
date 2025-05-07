@@ -11,6 +11,7 @@
   "author": "dyanez@dyshopnow.cl",
   "license": "MIT",
   "dependencies": {
+    "axios": "^1.9.0",
     "dotenv": "^16.0.0",
     "express": "^4.18.2",
     "mongoose": "^7.3.1",
