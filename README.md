@@ -55,5 +55,5 @@ curl "http://localhost:8080/redirect/auth/526514508554731?code=TU_CODE" \
   -H "api-key: tu_api_key"
 
 curl -X POST "http://localhost:8080/auth/token/526514508554731" \
-  -H "api-key: tu_api_key"
+  -H "api-key: tu_api_key"  
 
