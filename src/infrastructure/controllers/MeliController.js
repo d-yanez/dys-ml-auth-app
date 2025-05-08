@@ -9,7 +9,7 @@ class MeliController {
     this.tokenUseCase     = new GetTokenUseCase(logger);
   }
 
-  // GET /redirect/auth/:clientId?code=…
+  // GET /redirect/auth/:clientId
   async redirectAuth(req, res) {
     const { clientId } = req.params;
     const { code }     = req.query;
@@ -18,8 +18,11 @@ class MeliController {
       const accessToken = await this.redirectUseCase.execute(code, clientId);
       return res.json({ access_token: accessToken });
     } catch (err) {
-      this.logger.error(`redirectAuth error para ${clientId}:`, err);
-      return res.status(500).json({ error: err.message });
+      // err may have .status and .data
+      const status = err.status || 500;
+      const body   = err.data   || { error: err.message };
+      this.logger.error(`redirectAuth error para ${clientId}:`, body);
+      return res.status(status).json(body);
     }
   }
 
@@ -31,8 +34,10 @@ class MeliController {
       const accessToken = await this.tokenUseCase.execute(clientId);
       return res.json({ access_token: accessToken });
     } catch (err) {
-      this.logger.error(`getToken error para ${clientId}:`, err);
-      return res.status(500).json({ error: err.message });
+      const status = err.status || 500;
+      const body   = err.data   || { error: err.message };
+      this.logger.error(`getToken error para ${clientId}:`, body);
+      return res.status(status).json(body);
     }
   }
 }
