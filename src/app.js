@@ -16,21 +16,12 @@ const logger = winston.createLogger({
   transports: [ new winston.transports.Console() ],
 });
 
-// Middleware de API key
-app.use((req, res, next) => {
-  const apiKey = req.header('api-key');
-  if (apiKey !== process.env.API_KEY) {
-    logger.warn(`API_KEY inválida para ${req.path}`);
-    return res.status(401).json({ error: 'Unauthorized' });
-  }
-  next();
-});
-
-// Montar rutas pasando el logger al router
+// Monta SOLO estas rutas; el apiKeyAuth se aplica ruta a ruta
 app.use('/', createAuthRoutes(logger));
 
 const start = async () => {
-  await connectDB(process.env.MONGO_URI, logger);
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  await connectDB(mongoUri, logger);
   app.listen(process.env.PORT, () =>
     logger.info(`dys-ml-auth-app escuchando en puerto ${process.env.PORT}`)
   );
