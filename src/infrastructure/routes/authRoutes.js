@@ -18,5 +18,12 @@ module.exports = (logger) => {
     (req, res) => controller.getToken(req, res)
   );
 
+   // 🔒 Proxy genérico para ML (protegido con apiKey)
+  router.get(
+      '/ml/:clientId/*',
+      apiKeyAuth,
+      (req, res) => controller.proxyML(req, res)
+  );
+
   return router;
 };
