@@ -7,22 +7,49 @@ module.exports = (logger) => {
   const router     = express.Router();
   const controller = new MeliController(logger);
 
-  // ✅ Sin apiKeyAuth
-  router.get('/redirect/auth/:clientId', (req, res) =>
-    controller.redirectAuth(req, res)
+  // OAuth callback – no API key required
+  router.get(
+    '/redirect/auth/:clientId',
+    (req, res) => controller.redirectAuth(req, res)
   );
 
-  // 🔒 Con apiKeyAuth
-  router.post('/auth/token/:clientId',
+  // Generate new token – protected by API key
+  router.post(
+    '/auth/token/:clientId',
     apiKeyAuth,
     (req, res) => controller.getToken(req, res)
   );
 
-   // 🔒 Proxy genérico para ML (protegido con apiKey)
+  // Dedicated endpoints – all protected by API key
   router.get(
-      '/ml/:clientId/*',
-      apiKeyAuth,
-      (req, res) => controller.proxyML(req, res)
+    '/ml/:clientId/users/me',
+    apiKeyAuth,
+    (req, res) => controller.getUser(req, res)
+  );
+
+  router.get(
+    '/ml/:clientId/items/:itemId',
+    apiKeyAuth,
+    (req, res) => controller.getItem(req, res)
+  );
+
+  router.get(
+    '/ml/:clientId/inventories/:invId/stock/fulfillment',
+    apiKeyAuth,
+    (req, res) => controller.getInventory(req, res)
+  );
+
+  router.get(
+    '/ml/:clientId/orders/:orderId',
+    apiKeyAuth,
+    (req, res) => controller.getOrder(req, res)
+  );
+
+  // Generic proxy – catches any other ML path
+  router.get(
+    '/ml/:clientId/*',
+    apiKeyAuth,
+    (req, res) => controller.proxyML(req, res)
   );
 
   return router;

@@ -63,10 +63,13 @@ class GetRedirectAuthUseCase {
         };
       }
 
-      const { access_token, refresh_token } = response.data;
-      // Guardar tokens
-      await this.repo.saveOrUpdate(clientId, 'access_token',  'authorization_code', access_token);
-      await this.repo.saveOrUpdate(clientId, 'refresh_token', 'authorization_code', refresh_token);
+      // Después de obtener response.data en GetRedirectAuthUseCase...
+      const { access_token, refresh_token, expires_in } = response.data;
+      const expiresAt = new Date(Date.now() + expires_in * 1000).toISOString();
+
+      await this.repo.saveOrUpdate(clientId, 'access_token',             'authorization_code', access_token);
+      await this.repo.saveOrUpdate(clientId, 'access_token_expires_at', 'authorization_code', expiresAt);
+      await this.repo.saveOrUpdate(clientId, 'refresh_token',            'authorization_code', refresh_token);
       logger.info(`Tokens almacenados en DB para ${clientId}`);
 
       return access_token;
