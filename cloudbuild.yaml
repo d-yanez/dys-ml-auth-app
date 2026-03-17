@@ -34,7 +34,15 @@ steps:
           --service-account=sa-dys-ml-auth-app@${PROJECT_ID}.iam.gserviceaccount.com \
           --allow-unauthenticated \
           --port=8080 \
-          --timeout=300s
+          --timeout=30s \
+          --min-instances=0 \
+          --max-instances=5 \
+          --concurrency=80 \
+          --cpu=1 \
+          --memory=256Mi \
+          --cpu-throttling \
+          --execution-environment=gen1
+
 
 images:
   - 'gcr.io/$PROJECT_ID/dys-ml-auth-app:$SHORT_SHA'
