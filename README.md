@@ -10,6 +10,9 @@ Microservicio para autenticación y obtención de tokens de Mercado Libre de for
 - **POST** `/auth/token/:clientId`  
   Usa el `code_tg` previamente guardado (grant_type `client_credentials`) para obtener un nuevo `access_token` y lo actualiza en la base de datos.
 
+- **GET** `/ml/:clientId/items/:itemId`
+  Obtiene el detalle de un ítem desde Mercado Libre. Si Mercado Libre responde con un error HTTP (400-599), se devuelve ese mismo estado con un cuerpo seguro `{ error: "ml_upstream_error", status, message }`. Si no hay respuesta (red o timeout), responde `500` con `{ error }`.
+
 ## 📂 Estructura del proyecto
 
 dys-ml-auth-app/

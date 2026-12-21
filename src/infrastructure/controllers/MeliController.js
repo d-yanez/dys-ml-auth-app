@@ -6,6 +6,7 @@ const GetItemUseCase         = require('../../useCases/GetItemUseCase');
 const GetInventoryUseCase    = require('../../useCases/GetInventoryUseCase');
 const GetOrderUseCase        = require('../../useCases/GetOrderUseCase');
 const MeliService            = require('../services/MeliService');
+const http                   = require('http');
 
 class MeliController {
   constructor(logger) {
@@ -67,6 +68,19 @@ class MeliController {
       const data = await this.itemUseCase.execute(clientId, itemId);
       return res.json(data);
     } catch (err) {
+      const upstreamStatus = err && err.response ? err.response.status : undefined;
+      if (Number.isInteger(upstreamStatus) && upstreamStatus >= 400 && upstreamStatus <= 599) {
+        const message = http.STATUS_CODES[upstreamStatus] || 'Mercado Libre request failed';
+        this.logger.error(`getItem error para ${clientId}/${itemId}:`, {
+          status: upstreamStatus,
+          message,
+        });
+        return res.status(upstreamStatus).json({
+          error: 'ml_upstream_error',
+          status: upstreamStatus,
+          message,
+        });
+      }
       this.logger.error(`getItem error para ${clientId}/${itemId}:`, err);
       return res.status(err.status || 500).json({ error: err.message || 'Error obteniendo ítem' });
     }
